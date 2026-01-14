@@ -1,0 +1,768 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Ciberseguridad y Protección de Menores</title>
+    
+    <!-- Dependencias Externas (TailwindCSS + Lucide Icons) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Configuración de Tailwind para la Paleta Naranja -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ea580c', // Naranja 600
+                        secondary: '#c2410c', // Naranja 700
+                        accent: '#f97316', // Naranja 500
+                        surface: '#fff7ed', // Naranja 50
+                        neutral: '#374151', // Gray 700
+                        background: '#f9fafb', // Gray 50
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos "Moodle-Proof" y Animaciones -->
+    <style>
+        /* Aislamiento de estilos para LMS (Moodle/Blackboard) */
+        #ova-root {
+            all: initial; /* Reset agresivo */
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+            line-height: 1.6 !important;
+            color: #1f2937 !important; /* Gray 800 */
+            background-color: #f9fafb !important;
+            display: block;
+            width: 100%;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        #ova-root * {
+            box-sizing: border-box;
+        }
+
+        /* Utilidades internas re-declaradas para asegurar especificidad */
+        #ova-root .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        #ova-root .rounded-xl { border-radius: 0.75rem; }
+        #ova-root .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+        
+        /* Animación Pulse Ring (Ondas del Asistente) */
+        @keyframes pulse-ring-orange {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(234, 88, 12, 0); }
+            100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
+        }
+
+        #ova-root .avatar-pulse.active {
+            animation: pulse-ring-orange 2s infinite;
+        }
+
+        /* Animación Ecualizador */
+        @keyframes equalizer {
+            0% { height: 5px; }
+            50% { height: 15px; }
+            100% { height: 5px; }
+        }
+
+        #ova-root .bar {
+            width: 4px;
+            background-color: #f97316;
+            margin: 0 1px;
+            height: 5px;
+            border-radius: 2px;
+        }
+
+        #ova-root .equalizer-container.active .bar {
+            animation: equalizer 0.5s infinite ease-in-out;
+        }
+        #ova-root .equalizer-container.active .bar:nth-child(1) { animation-delay: 0.1s; }
+        #ova-root .equalizer-container.active .bar:nth-child(2) { animation-delay: 0.2s; }
+        #ova-root .equalizer-container.active .bar:nth-child(3) { animation-delay: 0.3s; }
+        #ova-root .equalizer-container.active .bar:nth-child(4) { animation-delay: 0.1s; }
+        #ova-root .equalizer-container.active .bar:nth-child(5) { animation-delay: 0.4s; }
+
+        /* Estilos de Navegación Activa */
+        #ova-root .nav-btn.active {
+            background-color: white !important;
+            color: #ea580c !important; /* Primary Orange */
+            font-weight: 700 !important;
+            border: 2px solid white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        #ova-root .nav-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Grid del Mapa Conceptual */
+        #ova-root .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ENVOLTORIO PRINCIPAL (ID ROOT) -->
+<div id="ova-root" class="bg-gray-50 min-h-screen font-sans text-gray-800">
+
+    <!-- HEADER / NAVEGACIÓN -->
+    <header class="bg-orange-600 sticky top-0 z-50 shadow-lg border-b-4 border-orange-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / Título -->
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-check" class="text-white h-8 w-8"></i>
+                    <span class="text-white font-bold text-lg hidden sm:block tracking-wide">Ciberseguridad Educativa</span>
+                </div>
+
+                <!-- Menú Desktop -->
+                <nav class="hidden md:flex space-x-2">
+                    <button onclick="navigate('inicio')" class="nav-btn active px-4 py-2 rounded-lg text-sm font-medium text-white border border-transparent transition-all duration-200">Inicio</button>
+                    <button onclick="navigate('teoria')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white border border-transparent transition-all duration-200">Teoría CID</button>
+                    <button onclick="navigate('mapa')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white border border-transparent transition-all duration-200">Mapa</button>
+                    <button onclick="navigate('factores')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white border border-transparent transition-all duration-200">Riesgos</button>
+                    <button onclick="navigate('evaluacion')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white border border-transparent transition-all duration-200">Evaluación</button>
+                    <button onclick="navigate('reflexion')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-white border border-transparent transition-all duration-200">Reflexión</button>
+                </nav>
+
+                <!-- Menú Móvil Botón -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-white p-2">
+                        <i data-lucide="menu" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-orange-700 pb-4 px-4">
+            <div class="flex flex-col space-y-2 mt-2">
+                <button onclick="navigate('inicio')" class="text-white text-left py-2 px-3 rounded hover:bg-orange-600">Inicio</button>
+                <button onclick="navigate('teoria')" class="text-white text-left py-2 px-3 rounded hover:bg-orange-600">Fundamentos (CID)</button>
+                <button onclick="navigate('mapa')" class="text-white text-left py-2 px-3 rounded hover:bg-orange-600">Mapa Conceptual</button>
+                <button onclick="navigate('factores')" class="text-white text-left py-2 px-3 rounded hover:bg-orange-600">Riesgos Menores</button>
+                <button onclick="navigate('evaluacion')" class="text-white text-left py-2 px-3 rounded hover:bg-orange-600">Evaluación</button>
+                <button onclick="navigate('reflexion')" class="text-white text-left py-2 px-3 rounded hover:bg-orange-600">Reflexión</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LAYOUT PRINCIPAL -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+
+        <!-- ASISTENTE VIRTUAL (SIDEBAR) -->
+        <aside class="md:w-1/4 flex-shrink-0">
+            <div class="sticky top-24 bg-white rounded-xl shadow-lg p-6 border-t-4 border-orange-500">
+                <div class="flex flex-col items-center">
+                    <!-- Avatar con Pulse Ring -->
+                    <div class="relative mb-4">
+                        <div id="avatar-pulse" class="avatar-pulse absolute inset-0 rounded-full bg-orange-500 opacity-20"></div>
+                        <img src="https://i.ibb.co/4ny1SVQ7/asistente.png" alt="Guía IA" class="relative w-24 h-24 rounded-full border-4 border-white shadow-md object-cover z-10 bg-gray-100">
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-gray-800">Guía IA</h3>
+                    <p class="text-xs text-gray-500 mb-4 text-center">Asistente de Aprendizaje</p>
+
+                    <!-- Ecualizador Visual -->
+                    <div id="equalizer" class="equalizer-container flex items-end justify-center h-4 gap-1 mb-4 opacity-50">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+
+                    <!-- Controles de Audio -->
+                    <div class="w-full space-y-3">
+                        <label class="text-xs font-semibold text-gray-400 uppercase">Voz del Narrador</label>
+                        <select id="voice-select" class="w-full text-sm p-2 border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:outline-none mb-2">
+                            <option>Cargando voces...</option>
+                        </select>
+                        
+                        <!-- BOTÓN 1: LECTURA COMPLETA -->
+                        <button id="btn-read" onclick="toggleSpeech('full')" class="w-full flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-lg font-semibold transition-colors shadow-md">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i>
+                            <span id="btn-read-text">Lectura</span>
+                        </button>
+
+                        <!-- BOTÓN 2: RESUMEN (NUEVO) -->
+                        <button id="btn-summary" onclick="toggleSpeech('summary')" class="w-full flex items-center justify-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 border border-orange-300 py-2 px-4 rounded-lg font-semibold transition-colors shadow-sm">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                            <span id="btn-summary-text">Resumen</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-6 p-3 bg-orange-50 rounded-lg border border-orange-100 text-center">
+                        <p class="text-xs text-orange-800 italic">
+                            "Usa 'Lectura' para el texto completo o 'Resumen' para una introducción rápida."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO DINÁMICO -->
+        <article id="content-area" class="md:w-3/4 min-h-[600px]">
+            
+            <!-- SECCIÓN 1: INICIO -->
+            <section id="inicio" class="content-section animate-fade-in">
+                <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-orange-500">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i data-lucide="globe" class="text-orange-500"></i>
+                        Ciberseguridad: Un Imperativo Digital
+                    </h1>
+                    
+                    <div class="prose max-w-none text-gray-600 mb-6 text-justify leading-relaxed">
+                        <p class="mb-4">
+                            En la era actual, la transformación digital ha dejado de ser una opción para convertirse en el eje central de nuestras interacciones sociales, educativas y laborales. Este fenómeno, acelerado por la adopción masiva del <strong>Internet de las Cosas (IoT)</strong> y el teletrabajo, ha expandido exponencialmente lo que denominamos "superficie de ataque".
+                        </p>
+                        <p class="mb-4">
+                            Según la definición formal de la <strong>UIT-T X.1205</strong>, la ciberseguridad no es simplemente instalar un antivirus; es un ecosistema complejo que abarca herramientas, políticas, conceptos de seguridad, directrices y métodos de gestión de riesgos. Su objetivo primordial es la protección de los "activos críticos". En el contexto educativo y familiar, estos activos no son solo infraestructuras o cuentas bancarias, sino la integridad psicológica, la identidad digital y los datos personales de niños, niñas y adolescentes (NNA).
+                        </p>
+                        <p>
+                            Al adentrarnos en este módulo, es crucial comprender que el ciberespacio carece de fronteras físicas, lo que expone a los menores a riesgos globales desde la comodidad de su hogar. La ciberseguridad, por tanto, se erige como la barrera necesaria para garantizar que la tecnología siga siendo una herramienta de empoderamiento y no un vector de vulnerabilidad.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                        <div class="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                            <h3 class="font-bold text-orange-800 mb-2">Expansión Digital</h3>
+                            <p class="text-sm text-gray-600">El aumento de dispositivos conectados incrementa los puntos vulnerables en el hogar y la escuela.</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="font-bold text-blue-800 mb-2">Protección de Activos</h3>
+                            <p class="text-sm text-gray-600">Salvaguardar datos sensibles es tan vital como proteger la integridad física del menor.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: TEORÍA (CID) -->
+            <section id="teoria" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-orange-500">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i data-lucide="triangle" class="text-orange-500"></i>
+                        La Tríada CID: Pilares de Seguridad
+                    </h2>
+
+                    <div class="prose max-w-none text-gray-600 mb-8 text-justify leading-relaxed">
+                        <p class="mb-4">
+                            Para comprender cómo proteger la información, debemos diseccionar los tres pilares fundamentales que sostienen cualquier estrategia de seguridad informática, conocidos universalmente como la <strong>Tríada CID</strong> (Confidencialidad, Integridad, Disponibilidad). El equilibrio entre estos tres elementos es lo que garantiza un entorno digital seguro y funcional.
+                        </p>
+                        <p>
+                            La <strong>Confidencialidad</strong> se refiere a la certeza de que la información solo es accesible por aquellos individuos autorizados para ello. En el contexto de un menor, esto implica que sus fotos, ubicación y conversaciones privadas no estén expuestas a extraños. La pérdida de confidencialidad suele derivar en robo de identidad o acoso.
+                        </p>
+                        <p class="mb-4">
+                            La <strong>Integridad</strong> asegura que la información es veraz y no ha sido alterada, modificada o destruida por personas no autorizadas. Un ejemplo crítico es la alteración de notas escolares o la modificación de perfiles en redes sociales para difamar. Finalmente, la <strong>Disponibilidad</strong> garantiza que los sistemas y datos estén accesibles cuando se necesiten. Un ataque de denegación de servicio (DoS) a una plataforma educativa, impidiendo las clases, es un ataque directo a la disponibilidad.
+                        </p>
+                    </div>
+
+                    <!-- Visual Grid for CID -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Card 1 -->
+                        <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all text-center group">
+                            <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                                <i data-lucide="lock" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800 mb-2">Confidencialidad</h3>
+                            <p class="text-sm text-gray-500">Acceso restringido solo a usuarios autorizados. Previene fugas de datos.</p>
+                        </div>
+                        <!-- Card 2 -->
+                        <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all text-center group">
+                            <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                                <i data-lucide="file-check" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800 mb-2">Integridad</h3>
+                            <p class="text-sm text-gray-500">Garantía de exactitud y completitud de la información. Previene manipulación.</p>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all text-center group">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-gray-800 mb-2">Disponibilidad</h3>
+                            <p class="text-sm text-gray-500">Acceso fiable y oportuno a datos y recursos. Previene interrupciones.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: MAPA CONCEPTUAL -->
+            <section id="mapa" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-orange-500">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i data-lucide="map" class="text-orange-500"></i>
+                        Ecosistema de Riesgos
+                    </h2>
+                    
+                    <p class="mb-8 text-gray-600">Este mapa conceptual interactivo desglosa la relación entre las amenazas tecnológicas, las vulnerabilidades humanas y las consecuencias en el entorno digital de los menores.</p>
+
+                    <div class="concept-grid">
+                        <!-- Nodo Central -->
+                        <div class="col-span-full bg-orange-600 text-white p-6 rounded-xl text-center shadow-lg">
+                            <h3 class="text-xl font-bold uppercase tracking-wider">Ciberseguridad en Menores</h3>
+                            <p class="text-orange-100 text-sm mt-2">Protección Integral del Entorno Digital</p>
+                        </div>
+
+                        <!-- Rama 1: Amenazas Técnicas -->
+                        <div class="bg-white border-2 border-orange-100 p-5 rounded-lg hover:border-orange-400 transition-colors">
+                            <div class="flex items-center gap-2 mb-3 text-orange-700 font-bold">
+                                <i data-lucide="cpu" class="w-5 h-5"></i> Amenazas Técnicas
+                            </div>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Malware / Ransomware</li>
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Phishing (Ingeniería Social)</li>
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Robo de Identidad</li>
+                            </ul>
+                        </div>
+
+                        <!-- Rama 2: Riesgos Psicosociales -->
+                        <div class="bg-white border-2 border-orange-100 p-5 rounded-lg hover:border-orange-400 transition-colors">
+                            <div class="flex items-center gap-2 mb-3 text-orange-700 font-bold">
+                                <i data-lucide="users" class="w-5 h-5"></i> Riesgos Psicosociales
+                            </div>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Ciberacoso (Cyberbullying)</li>
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Grooming (Engaño pederasta)</li>
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Sexting y Sextorsión</li>
+                            </ul>
+                        </div>
+
+                        <!-- Rama 3: Prevención -->
+                        <div class="bg-white border-2 border-orange-100 p-5 rounded-lg hover:border-orange-400 transition-colors">
+                            <div class="flex items-center gap-2 mb-3 text-orange-700 font-bold">
+                                <i data-lucide="shield" class="w-5 h-5"></i> Estrategias de Defensa
+                            </div>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Alfabetización Digital</li>
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Control Parental</li>
+                                <li class="flex gap-2"><span class="text-orange-500">●</span> Configuración de Privacidad</li>
+                            </ul>
+                        </div>
+
+                        <!-- Consecuencias -->
+                        <div class="col-span-full bg-gray-100 p-4 rounded-lg border-l-4 border-gray-400">
+                            <h4 class="font-bold text-gray-700">Impacto Real</h4>
+                            <p class="text-sm text-gray-600 mt-1">La intersección de estas áreas define la seguridad del menor. Un fallo en la defensa técnica (ej. sin antivirus) facilita el Grooming; la falta de educación digital potencia el Phishing.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: FACTORES (RIESGOS) -->
+            <section id="factores" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-orange-500">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i data-lucide="alert-triangle" class="text-orange-500"></i>
+                        Análisis de Riesgos Específicos
+                    </h2>
+
+                    <div class="prose max-w-none text-gray-600 mb-6 text-justify leading-relaxed">
+                        <p class="mb-4">
+                            Al profundizar en las amenazas que acechan a los menores, encontramos dos categorías principales: las dirigidas a la infraestructura (datos) y las dirigidas a la persona (psicología). Entre las más prevalentes destaca el <strong>Phishing</strong>. Según Álvarez et al. (2024), esta técnica de ingeniería social busca engañar al usuario para que revele contraseñas o datos financieros. En menores, el phishing suele disfrazarse de ofertas de "monedas gratis" para videojuegos o supuestos premios en redes sociales, comprometiendo cuentas y dispositivos familiares.
+                        </p>
+                        <p class="mb-4">
+                            Por otro lado, el <strong>Ciberacoso</strong> o Cyberbullying representa una amenaza directa al bienestar emocional. Definido por Belsey (2005) como el uso de tecnologías para dañar de forma deliberada y repetida, se distingue del acoso tradicional por su alcance 24/7 y la dificultad de eliminar el rastro digital. El anonimato que ofrece la red suele envalentonar a los agresores y dificulta la intervención de los adultos.
+                        </p>
+                        <p>
+                            Adicionalmente, fenómenos como la <strong>Suplantación de Identidad</strong> no solo afectan la reputación digital del menor, sino que pueden tener consecuencias legales a largo plazo. La creación de perfiles falsos para burlarse o cometer fraudes es una práctica creciente que requiere una vigilancia activa y una comunicación abierta entre padres e hijos.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-red-50 p-5 rounded-xl border border-red-100">
+                            <div class="flex items-center gap-2 mb-2 text-red-700 font-bold">
+                                <i data-lucide="mail-warning" class="w-5 h-5"></i> Phishing
+                            </div>
+                            <p class="text-sm text-gray-700">Engaño mediante correos o mensajes falsos para robar credenciales. <span class="block mt-1 text-xs font-semibold text-red-500">Señal: Urgencia injustificada.</span></p>
+                        </div>
+                        <div class="bg-purple-50 p-5 rounded-xl border border-purple-100">
+                            <div class="flex items-center gap-2 mb-2 text-purple-700 font-bold">
+                                <i data-lucide="message-square-off" class="w-5 h-5"></i> Ciberacoso
+                            </div>
+                            <p class="text-sm text-gray-700">Hostigamiento reiterado a través de medios digitales. <span class="block mt-1 text-xs font-semibold text-purple-500">Señal: Retraimiento social y ansiedad.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 5: EVALUACIÓN -->
+            <section id="evaluacion" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-orange-500">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i data-lucide="clipboard-check" class="text-orange-500"></i>
+                        Validación de Conocimientos
+                    </h2>
+                    <p class="text-gray-600 mb-6">Responde a las siguientes preguntas para verificar tu comprensión sobre los fundamentos de ciberseguridad.</p>
+
+                    <div class="space-y-6">
+                        <!-- Pregunta 1 -->
+                        <div class="quiz-item border border-gray-200 rounded-lg p-6 bg-gray-50">
+                            <h3 class="font-bold text-gray-800 mb-3">1. ¿Cuáles son los tres pilares de la tríada CID?</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">A. Control, Inteligencia, Autoridad</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">B. Confidencialidad, Integridad, Disponibilidad</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">C. Ciberseguridad, Internet, Antivirus</button>
+                            </div>
+                            <div class="feedback mt-3 hidden text-sm font-semibold"></div>
+                        </div>
+
+                        <!-- Pregunta 2 -->
+                        <div class="quiz-item border border-gray-200 rounded-lg p-6 bg-gray-50">
+                            <h3 class="font-bold text-gray-800 mb-3">2. ¿Qué término define el uso deliberado y repetido de la tecnología para dañar a otros?</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">A. Ciberacoso (Cyberbullying)</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">B. Phishing</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">C. Spamming</button>
+                            </div>
+                            <div class="feedback mt-3 hidden text-sm font-semibold"></div>
+                        </div>
+
+                        <!-- Pregunta 3 -->
+                        <div class="quiz-item border border-gray-200 rounded-lg p-6 bg-gray-50">
+                            <h3 class="font-bold text-gray-800 mb-3">3. El Phishing es una técnica que principalmente busca:</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">A. Dañar el hardware del ordenador.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">B. Aumentar la velocidad de internet.</button>
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors">C. Engañar al usuario para obtener datos sensibles.</button>
+                            </div>
+                            <div class="feedback mt-3 hidden text-sm font-semibold"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 6: REFLEXIÓN -->
+            <section id="reflexion" class="content-section hidden">
+                <div class="bg-white rounded-xl shadow-lg p-8 border-l-4 border-orange-500">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <i data-lucide="brain-circuit" class="text-orange-500"></i>
+                        Reflexión y Ciudadanía Digital
+                    </h2>
+                    
+                    <div class="prose max-w-none text-gray-600 mb-6 text-justify leading-relaxed">
+                        <p class="mb-4">
+                            La ciberseguridad no es un producto que se compra, sino un proceso que se vive. Al finalizar este recorrido por los riesgos y fundamentos de la seguridad digital, es imperativo reflexionar sobre nuestro rol como adultos, educadores y ciudadanos digitales. La tecnología avanza a un ritmo vertiginoso, a menudo superando nuestra capacidad legislativa y educativa, pero los principios éticos de respeto, privacidad y cuidado mutuo permanecen inalterables.
+                        </p>
+                        <p class="mb-4">
+                            Proteger a los menores en la red no significa prohibir el acceso a las herramientas que definirán su futuro profesional y social. Significa acompañarlos, establecer canales de comunicación donde el miedo no sea la barrera para reportar un incidente de ciberacoso o un error de juicio al compartir información. La verdadera "firewall" o cortafuegos más efectivo es el pensamiento crítico.
+                        </p>
+                        <p>
+                            Fomentar una cultura de ciberseguridad implica pasar de la reacción a la prevención. Cada contraseña segura, cada perfil configurado privadamente y cada conversación sobre los peligros del phishing es un ladrillo en la construcción de un entorno digital más seguro y resiliente para las futuras generaciones.
+                        </p>
+                    </div>
+
+                    <div class="bg-orange-50 rounded-lg p-6 border border-orange-200 flex flex-col md:flex-row items-center gap-6">
+                        <i data-lucide="lightbulb" class="w-12 h-12 text-orange-600 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-orange-800 text-lg">Conclusión Clave</h3>
+                            <p class="text-sm text-gray-700 mt-2">"La seguridad en internet no trata solo de proteger ordenadores, trata de proteger a las personas que los usan. La educación es la herramienta más poderosa contra la ciberdelincuencia."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </article>
+    </main>
+</div>
+
+<!-- JAVASCRIPT LÓGICA -->
+<script>
+    // --- 1. Inicialización de Lucide Icons ---
+    lucide.createIcons();
+
+    // --- 2. Lógica de Navegación ---
+    function navigate(sectionId) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.add('hidden');
+        });
+        
+        // Mostrar sección seleccionada
+        const target = document.getElementById(sectionId);
+        if(target) {
+            target.classList.remove('hidden');
+            // Scroll suave al inicio del contenido en móvil
+            if(window.innerWidth < 768) {
+                target.scrollIntoView({behavior: 'smooth'});
+            }
+        }
+
+        // Actualizar estado de botones (Menú Desktop)
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+            // Chequeo simple por texto del onclick
+            if(btn.getAttribute('onclick').includes(`'${sectionId}'`)) {
+                btn.classList.add('active');
+            }
+        });
+
+        // Detener audio al cambiar de sección
+        stopSpeech();
+        
+        // Cerrar menú móvil si está abierto
+        const mobileMenu = document.getElementById('mobile-menu');
+        if(!mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+        }
+    }
+
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+    }
+
+    // --- 3. Lógica del Quiz (Evaluación) ---
+    function checkAnswer(btn, isCorrect) {
+        const parent = btn.parentElement.parentElement;
+        const feedback = parent.querySelector('.feedback');
+        const allBtns = parent.querySelectorAll('button');
+
+        // Deshabilitar botones para evitar múltiples clics
+        allBtns.forEach(b => b.disabled = true);
+
+        if(isCorrect) {
+            btn.classList.remove('bg-white', 'hover:bg-gray-100');
+            btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+            feedback.textContent = "¡Correcto! Excelente comprensión del concepto.";
+            feedback.className = "feedback mt-3 text-sm font-semibold text-green-600 block animate-bounce";
+        } else {
+            btn.classList.remove('bg-white', 'hover:bg-gray-100');
+            btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+            feedback.textContent = "Incorrecto. Revisa la sección de teoría e intenta nuevamente.";
+            feedback.className = "feedback mt-3 text-sm font-semibold text-red-600 block";
+            
+            // Habilitar reintento tras 2 segundos
+            setTimeout(() => {
+                allBtns.forEach(b => {
+                    b.disabled = false;
+                    b.className = "w-full text-left p-3 rounded bg-white border border-gray-300 hover:bg-gray-100 transition-colors";
+                });
+                feedback.classList.add('hidden');
+            }, 2500);
+        }
+    }
+
+    // --- 4. Motor Text-to-Speech (TTS) Avanzado ---
+    let synth = window.speechSynthesis;
+    let currentUtterance = null;
+    let isSpeaking = false;
+    let currentMode = null; // 'full' or 'summary'
+
+    // Datos de Resúmenes por Sección
+    const sectionSummaries = {
+        'inicio': "En esta sección introductoria, exploramos cómo la transformación digital y el internet de las cosas han expandido los riesgos de ciberseguridad, afectando especialmente a niños y adolescentes en el hogar y la escuela.",
+        'teoria': "Aquí aprenderás sobre la Tríada CID: Confidencialidad, Integridad y Disponibilidad. Estos son los tres pilares fundamentales que deben equilibrarse para mantener segura cualquier información o sistema digital.",
+        'mapa': "Este mapa conceptual visualiza la relación entre las amenazas técnicas, como el malware, y los riesgos psicosociales, como el ciberacoso y el grooming, mostrando cómo proteger integralmente a los menores.",
+        'factores': "Analizaremos en detalle peligros específicos como el Phishing, el Ciberacoso y la Suplantación de Identidad, entendiendo cómo afectan emocional y financieramente a las familias y qué señales buscar.",
+        'evaluacion': "Es momento de poner a prueba lo aprendido. Contesta estas tres preguntas clave para validar tu comprensión sobre los fundamentos de la ciberseguridad y la Tríada CID.",
+        'reflexion': "Para finalizar, reflexionaremos sobre nuestro rol como ciudadanos digitales. Entenderemos que la protección no se basa solo en tecnología, sino en la educación, la empatía y el acompañamiento activo a los menores."
+    };
+
+    // Configuración de voces
+    function loadVoices() {
+        let voices = synth.getVoices();
+        
+        // Filtrar solo español ('es')
+        let esVoices = voices.filter(voice => voice.lang.startsWith('es'));
+
+        // Ordenar: Priorizar Google
+        esVoices.sort((a, b) => {
+            if (a.name.includes('Google') && !b.name.includes('Google')) return -1;
+            if (!a.name.includes('Google') && b.name.includes('Google')) return 1;
+            return 0;
+        });
+
+        // Limitar UI a las top 2
+        const voiceSelect = document.getElementById('voice-select');
+        voiceSelect.innerHTML = '';
+        
+        const topVoices = esVoices.slice(0, 2);
+        
+        if(topVoices.length === 0) {
+            let option = document.createElement('option');
+            option.textContent = "Voz por defecto (Español)";
+            voiceSelect.appendChild(option);
+        } else {
+            topVoices.forEach(voice => {
+                let option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.setAttribute('data-name', voice.name);
+                option.setAttribute('data-lang', voice.lang);
+                voiceSelect.appendChild(option);
+            });
+        }
+    }
+
+    // Cargar voces (compatibilidad Chrome/Firefox)
+    if (synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = loadVoices;
+    }
+    loadVoices();
+
+    function toggleSpeech(mode) {
+        // Si ya está hablando en el mismo modo, detener
+        if(isSpeaking && currentMode === mode) {
+            stopSpeech();
+            return;
+        }
+
+        // Si está hablando en otro modo, detener primero y luego iniciar el nuevo
+        if(isSpeaking) {
+            synth.cancel();
+        }
+
+        currentMode = mode;
+        readContent(mode);
+    }
+
+    function readContent(mode) {
+        // Identificar sección visible
+        const visibleSection = document.querySelector('.content-section:not(.hidden)');
+        if(!visibleSection) return;
+
+        let textToRead = "";
+
+        if (mode === 'summary') {
+            const sectionId = visibleSection.id;
+            textToRead = sectionSummaries[sectionId] || "No hay resumen disponible para esta sección.";
+        } else {
+            // Lectura Completa: Extraer texto limpio
+            textToRead = visibleSection.innerText;
+            textToRead = textToRead.replace(/(\r\n|\n|\r)/gm, ". ");
+        }
+
+        currentUtterance = new SpeechSynthesisUtterance(textToRead);
+
+        // Selección de voz y velocidad
+        const voiceSelect = document.getElementById('voice-select');
+        const selectedOption = voiceSelect.selectedOptions[0];
+        const voiceName = selectedOption ? selectedOption.getAttribute('data-name') : null;
+
+        const voices = synth.getVoices();
+        const selectedVoice = voices.find(v => v.name === voiceName);
+
+        if(selectedVoice) {
+            currentUtterance.voice = selectedVoice;
+            // Velocidad condicional
+            if(selectedVoice.name.includes('Google') && selectedVoice.name.includes('Estados Unidos')) {
+                currentUtterance.rate = 1.2;
+            } else {
+                currentUtterance.rate = 1.0;
+            }
+        }
+
+        // Eventos de estado
+        currentUtterance.onstart = () => {
+            isSpeaking = true;
+            updateUIState(true, mode);
+        };
+        
+        currentUtterance.onend = () => {
+            isSpeaking = false;
+            updateUIState(false, mode);
+            currentMode = null;
+        };
+
+        currentUtterance.onerror = () => {
+            isSpeaking = false;
+            updateUIState(false, mode);
+            currentMode = null;
+        };
+
+        synth.speak(currentUtterance);
+    }
+
+    function stopSpeech() {
+        if(synth.speaking) {
+            synth.cancel();
+        }
+        isSpeaking = false;
+        // Resetear ambos botones
+        updateUIState(false, 'full');
+        updateUIState(false, 'summary');
+        currentMode = null;
+    }
+
+    function updateUIState(speaking, mode) {
+        const btnRead = document.getElementById('btn-read');
+        const btnSummary = document.getElementById('btn-summary');
+        
+        const avatarPulse = document.getElementById('avatar-pulse');
+        const equalizer = document.getElementById('equalizer');
+
+        // Helper para cambiar icono y texto
+        const updateButton = (btn, isSpeaking, defaultText) => {
+            const span = btn.querySelector('span');
+            const icon = btn.querySelector('i, svg'); // Buscar i o svg (lucide reemplaza i por svg)
+            
+            // Eliminar icono existente
+            if(icon) icon.remove();
+
+            // Crear nuevo icono
+            const newIcon = document.createElement('i');
+            newIcon.className = "w-5 h-5";
+
+            if(isSpeaking) {
+                span.textContent = "Detener";
+                newIcon.setAttribute('data-lucide', 'pause-circle');
+            } else {
+                span.textContent = defaultText;
+                // Icono diferente según el botón
+                if(defaultText === 'Lectura') newIcon.setAttribute('data-lucide', 'play-circle');
+                else newIcon.setAttribute('data-lucide', 'file-text');
+            }
+            
+            btn.insertBefore(newIcon, span);
+        };
+
+        // Lógica de actualización
+        if (speaking) {
+            avatarPulse.classList.add('active');
+            equalizer.classList.add('active');
+            equalizer.classList.remove('opacity-50');
+
+            if (mode === 'full') {
+                updateButton(btnRead, true, 'Lectura');
+                updateButton(btnSummary, false, 'Resumen'); // Asegurar que el otro esté en reposo
+            } else {
+                updateButton(btnSummary, true, 'Resumen');
+                updateButton(btnRead, false, 'Lectura'); // Asegurar que el otro esté en reposo
+            }
+        } else {
+            // Si paramos, reseteamos el botón específico o ambos si no se pasa modo
+            if(mode) {
+                if(mode === 'full') updateButton(btnRead, false, 'Lectura');
+                if(mode === 'summary') updateButton(btnSummary, false, 'Resumen');
+            }
+            
+            // Solo apagar animaciones si no hay nada hablando (doble check)
+            if(!isSpeaking) {
+                avatarPulse.classList.remove('active');
+                equalizer.classList.remove('active');
+                equalizer.classList.add('opacity-50');
+            }
+        }
+        
+        lucide.createIcons(); 
+    }
+
+    // Inicializar primera vista
+    window.addEventListener('DOMContentLoaded', () => {
+        // Asegurar que el scroll esté arriba
+        window.scrollTo(0,0);
+    });
+
+</script>
+</body>
+</html>
